@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频托管服务 - 简易界面</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+        
+        .sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+        
+        h2 {
+            color: #495057;
+            margin-top: 0;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+        }
+        
+        .upload-area {
+            border: 3px dashed #adb5bd;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #4dabf7;
+            background: #e7f5ff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #339af0;
+            background: #d0ebff;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            color: #868e96;
+            margin-bottom: 15px;
+        }
+        
+        .upload-text {
+            color: #495057;
+            font-size: 1.1em;
+        }
+        
+        .video-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s ease;
+        }
+        
+        .video-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .video-icon {
+            font-size: 24px;
+            color: #339af0;
+        }
+        
+        .video-info {
+            flex: 1;
+        }
+        
+        .video-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .video-meta {
+            font-size: 0.9em;
+            color: #868e96;
+        }
+        
+        .video-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background: #339af0;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #228be6;
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .btn-danger {
+            background: #fa5252;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e03131;
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            border: 1px solid #b2f2bb;
+            display: block;
+        }
+        
+        .status.error {
+            background: #ffe3e3;
+            color: #c92a2a;
+            border: 1px solid #ffc9c9;
+            display: block;
+        }
+        
+        .upload-progress {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4dabf7, #339af0);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .player-container {
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .player-container video {
+            width: 100%;
+            max-height: 400px;
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .sections {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 视频托管服务</h1>
+        <div class="subtitle">永久免费的视频存储和播放平台</div>
+        
+        <div id="status" class="status"></div>
+        
+        <div class="sections">
+            <!-- 左侧：上传区域 -->
+            <div class="section">
+                <h2>📤 上传视频</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">
+                        <strong>点击或拖拽视频文件到这里</strong><br>
+                        <small>支持 MP4、WebM、MOV 格式，最大 100MB</small>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" accept="video/*" style="display: none;">
+                <div class="upload-progress" id="uploadProgress">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+                <button class="btn btn-primary" onclick="startUpload()" style="width: 100%;">
+                    <span>📤 开始上传</span>
+                </button>
+            </div>
+            
+            <!-- 右侧：视频列表 -->
+            <div class="section">
+                <h2>📋 视频列表</h2>
+                <div id="videoList" style="max-height: 400px; overflow-y: auto;">
+                    <!-- 视频列表会在这里动态加载 -->
+                    <div style="text-align: center; padding: 40px; color: #868e96;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">📺</div>
+                        <p>还没有视频，上传第一个吧！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 播放器区域 -->
+        <div class="section" style="margin-top: 30px;">
+            <h2>🎥 视频播放器</h2>
+            <div id="playerContainer" class="player-container" style="display: none;">
+                <video id="videoPlayer" controls></video>
+            </div>
+            <div id="playerInfo" style="text-align: center; padding: 40px; color: #868e96;">
+                <div style="font-size: 48px; margin-bottom: 15px;">▶️</div>
+                <p>选择一个视频开始播放</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 40px; color: #868e96; font-size: 0.9em;">
+            <p>✨ 永久免费视频托管服务 · 基于 FastAPI + React 构建</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        let selectedFile = null;
+        let currentVideoUrl = null;
+        
+        // DOM元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const progressBar = document.getElementById('progressBar');
+        const videoList = document.getElementById('videoList');
+        const playerContainer = document.getElementById('playerContainer');
+        const videoPlayer = document.getElementById('videoPlayer');
+        const playerInfo = document.getElementById('playerInfo');
+        
+        // 显示状态消息
+        function showStatus(message, type = 'success') {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            setTimeout(() => {
+                statusEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        // 文件选择处理
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                selectedFile = e.dataTransfer.files[0];
+                updateUploadInfo();
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                updateUploadInfo();
+            }
+        });
+        
+        function updateUploadInfo() {
+            uploadArea.innerHTML = `
+                <div class="upload-icon">🎥</div>
+                <div class="upload-text">
+                    <strong>${selectedFile.name}</strong><br>
+                    <small>${formatFileSize(selectedFile.size)} · ${selectedFile.type}</small>
+                </div>
+            `;
+            showStatus(`已选择: ${selectedFile.name}`, 'success');
+        }
+        
+        // 上传视频
+        function startUpload() {
+            if (!selectedFile) {
+                showStatus('请先选择视频文件', 'error');
+                return;
+            }
+            
+            // 验证文件类型
+            const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+            if (!allowedTypes.includes(selectedFile.type)) {
+                showStatus('不支持的视频格式，请上传 MP4、WebM 或 MOV 文件', 'error');
+                return;
+            }
+            
+            // 验证文件大小 (100MB)
+            if (selectedFile.size > 100 * 1024 * 1024) {
+                showStatus('文件太大，最大支持 100MB', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            uploadProgress.style.display = 'block';
+            progressBar.style.width = '0%';
+            
+            const xhr = new XMLHttpRequest();
+            
+            xhr.upload.addEventListener('progress', (e) => {
+                if (e.lengthComputable) {
+                    const percent = Math.round((e.loaded / e.total) * 100);
+                    progressBar.style.width = `${percent}%`;
+                }
+            });
+            
+            xhr.addEventListener('load', () => {
+                uploadProgress.style.display = 'none';
+                if (xhr.status === 200) {
+                    const response = JSON.parse(xhr.responseText);
+                    showStatus('✅ 视频上传成功！', 'success');
+                    selectedFile = null;
+                    uploadArea.innerHTML = `
+                        <div class="upload-icon">📁</div>
+                        <div class="upload-text">
+                            <strong>点击或拖拽视频文件到这里</strong><br>
+                            <small>支持 MP4、WebM、MOV 格式，最大 100MB</small>
+                        </div>
+                    `;
+                    fileInput.value = '';
+                    loadVideos(); // 重新加载视频列表
+                } else {
+                    showStatus('上传失败: ' + xhr.statusText, 'error');
+                }
+            });
+            
+            xhr.addEventListener('error', () => {
+                uploadProgress.style.display = 'none';
+                showStatus('网络错误，请检查后端服务是否运行', 'error');
+            });
+            
+            xhr.open('POST', `${API_BASE}/videos/upload`);
+            xhr.send(formData);
+        }
+        
+        // 加载视频列表
+        function loadVideos() {
+            fetch(`${API_BASE}/videos/`)
+                .then(response => response.json())
+                .then(videos => {
+                    if (videos.length === 0) {
+                        videoList.innerHTML = `
+                            <div style="text-align: center; padding: 40px; color: #868e96;">
+                                <div style="font-size: 48px; margin-bottom: 15px;">📺</div>
+                                <p>还没有视频，上传第一个吧！</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    videoList.innerHTML = videos.map(video => `
+                        <div class="video-item" data-video-id="${video.id}">
+                            <div class="video-icon">🎬</div>
+                            <div class="video-info">
+                                <div class="video-title">${video.filename}</div>
+                                <div class="video-meta">
+                                    大小: ${formatFileSize(video.size)} · 
+                                    上传: ${new Date(video.uploaded_at).toLocaleDateString()}
+                                </div>
+                            </div>
+                            <div class="video-actions">
+                                <button class="btn btn-primary" onclick="playVideo('${video.filename}')">
+                                    ▶️ 播放
+                                </button>
+                                <button class="btn btn-secondary" onclick="downloadVideo('${video.filename}')">
+                                    ⬇️ 下载
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteVideo(${video.id})">
+                                    🗑️ 删除
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('加载视频列表失败:', error);
+                    videoList.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #fa5252;">
+                            <div style="font-size: 48px; margin-bottom: 15px;">❌</div>
+                            <p>无法连接到后端服务</p>
+                            <small>请确保后端服务正在运行 (http://localhost:8000)</small>
+                        </div>
+                    `;
+                });
+        }
+        
+        // 播放视频
+        function playVideo(filename) {
+            currentVideoUrl = `${API_BASE}/videos/stream/${filename}`;
+            videoPlayer.src = currentVideoUrl;
+            playerContainer.style.display = 'block';
+            playerInfo.style.display = 'none';
+            videoPlayer.load();
+            
+            // 显示当前播放的文件名
+            const videoItems = document.querySelectorAll('.video-item');
+            videoItems.forEach(item => {
+                item.style.background = item.dataset.videoId.includes(filename) ? '#e7f5ff' : 'white';
+            });
+        }
+        
+        // 下载视频
+        function downloadVideo(filename) {
+            window.open(`${API_BASE}/videos/stream/${filename}`, '_blank');
+        }
+        
+        // 删除视频
+        function deleteVideo(videoId) {
+            if (!confirm('确定要删除这个视频吗？')) return;
+            
+            fetch(`${API_BASE}/videos/${videoId}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.ok) {
+                    showStatus('视频删除成功', 'success');
+                    loadVideos(); // 重新加载列表
+                    playerContainer.style.display = 'none';
+                    playerInfo.style.display = 'block';
+                } else {
+                    showStatus('删除失败', 'error');
+                }
+            })
+            .catch(error => {
+                showStatus('删除失败: ' + error.message, 'error');
+            });
+        }
+        
+        // 工具函数：格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVideos();
+            // 检查后端服务状态
+            fetch(`${API_BASE}/videos/`)
+                .then(() => {
+                    showStatus('✅ 后端服务连接正常，可以开始使用了！', 'success');
+                })
+                .catch(() => {
+                    showStatus('⚠️ 后端服务未连接，请确保 http://localhost:8000 正在运行', 'error');
+                });
+        });
+    </script>
+</body>
+</html>

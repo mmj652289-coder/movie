@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频托管网站 - 共享访问</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4a90e2 0%, #63b3ed 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .access-section {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .access-section h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .access-link {
+            background: white;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .access-link.active {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+        
+        .access-link h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .url-container {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .url-display {
+            flex: 1;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 1rem;
+            color: #4a5568;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        .copy-btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 15px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .copy-btn:hover {
+            background: #3182ce;
+            transform: translateY(-2px);
+        }
+        
+        .copy-btn.copied {
+            background: #48bb78;
+        }
+        
+        .status-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #48bb78;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .instructions {
+            background: #fffaf0;
+            border: 2px solid #feebc8;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+        
+        .instructions h3 {
+            color: #c05621;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #4a5568;
+            line-height: 1.8;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .instructions .important {
+            color: #c53030;
+            font-weight: 600;
+        }
+        
+        .qr-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 15px;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #4a5568;
+            border: 2px solid #e2e8f0;
+        }
+        
+        .qr-note {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e8f0;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .url-container {
+                flex-direction: column;
+            }
+            
+            .copy-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎥 视频托管网站</h1>
+            <p>邀请朋友访问你的视频托管平台</p>
+            <div class="status-badge">在线服务</div>
+        </div>
+        
+        <div class="content">
+            <div class="access-section">
+                <h2>🖥️ 访问方式选择</h2>
+                
+                <!-- 同一局域网访问 -->
+                <div class="access-link active">
+                    <h3>方案一：同一局域网访问（推荐）</h3>
+                    <p>如果你的朋友和你在同一WiFi/局域网中（如在家、公司、学校）</p>
+                    
+                    <div class="url-container">
+                        <div class="url-display" id="lan-url">http://192.168.31.119:8001</div>
+                        <button class="copy-btn" onclick="copyToClipboard('lan-url')">复制链接</button>
+                    </div>
+                    
+                    <div class="instructions">
+                        <h3>使用说明：</h3>
+                        <ol>
+                            <li>确保你的电脑已开机且网络正常</li>
+                            <li>确保视频服务正在运行（已在运行）</li>
+                            <li>朋友打开浏览器，粘贴以上链接即可访问</li>
+                            <li class="important">注意：只能在同一网络环境下使用</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <!-- 公网访问 -->
+                <div class="access-link">
+                    <h3>方案二：互联网访问（需要设置）</h3>
+                    <p>如果你的朋友在外部网络（如不同城市）</p>
+                    
+                    <div class="instructions">
+                        <h3>设置步骤：</h3>
+                        <ol>
+                            <li>在路由器设置中开启端口转发（端口8001）</li>
+                            <li>获取你的公网IP地址</li>
+                            <li>访问地址将是：http://[你的公网IP]:8001</li>
+                            <li class="important">需要路由器管理权限，可能受网络运营商限制</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <!-- 快速测试 -->
+                <div class="access-link">
+                    <h3>方案三：快速测试链接</h3>
+                    <p>直接访问视频网站主页：</p>
+                    
+                    <div class="url-container">
+                        <div class="url-display" id="main-url">http://localhost:8001</div>
+                        <button class="copy-btn" onclick="copyToClipboard('main-url')">复制链接</button>
+                    </div>
+                    
+                    <p style="margin-top: 10px; color: #718096; font-size: 0.9rem;">
+                        注意：此链接仅在你自己的电脑上有效
+                    </p>
+                </div>
+            </div>
+            
+            <div class="qr-section">
+                <h3>📱 手机扫码访问（需在同一WiFi）</h3>
+                <div class="qr-code">
+                    <div style="text-align: center;">
+                        <div style="font-size: 5rem;">📱</div>
+                        <div style="font-size: 1.2rem; margin-top: 10px;">同一网络扫描</div>
+                    </div>
+                </div>
+                <p class="qr-note">手机连接到同一WiFi后，使用浏览器扫描上方链接访问</p>
+            </div>
+            
+            <div class="instructions">
+                <h3>📋 重要提示</h3>
+                <ol>
+                    <li>确保你的电脑不关机、不休眠</li>
+                    <li>确保视频服务持续运行（当前状态：✅ 运行中）</li>
+                    <li>同一时间最多支持 10 个并发访问</li>
+                    <li>上传的视频文件存储在本地，不会上传到云端</li>
+                    <li>如需永久在线服务，建议使用云服务器部署</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>视频托管服务 v1.0.0 | 最后更新: 2026-03-18 | 技术支持: WorkBuddy AI助手</p>
+        </div>
+    </div>
+    
+    <script>
+        // 复制链接功能
+        function copyToClipboard(elementId) {
+            const urlElement = document.getElementById(elementId);
+            const url = urlElement.textContent;
+            const button = event.target;
+            
+            navigator.clipboard.writeText(url).then(() => {
+                // 显示复制成功
+                const originalText = button.textContent;
+                button.textContent = '✅ 已复制';
+                button.classList.add('copied');
+                
+                // 3秒后恢复
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 3000);
+            }).catch(err => {
+                console.error('复制失败: ', err);
+                button.textContent = '❌ 复制失败';
+                setTimeout(() => {
+                    button.textContent = '复制链接';
+                }, 3000);
+            });
+        }
+        
+        // 页面加载时检查服务状态
+        window.addEventListener('load', function() {
+            // 模拟服务状态检查
+            const statusBadge = document.querySelector('.status-badge');
+            
+            // 测试本地服务是否在线
+            fetch('http://localhost:8001/health')
+                .then(response => {
+                    if (response.ok) {
+                        statusBadge.textContent = '在线服务 ✅';
+                        statusBadge.style.background = '#48bb78';
+                    } else {
+                        statusBadge.textContent = '服务异常 ⚠️';
+                        statusBadge.style.background = '#ed8936';
+                    }
+                })
+                .catch(() => {
+                    statusBadge.textContent = '服务离线 ❌';
+                    statusBadge.style.background = '#f56565';
+                });
+        });
+    </script>
+</body>
+</html>
