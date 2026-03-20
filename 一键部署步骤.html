@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 视频托管网站 - 一键部署步骤指南</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .header h1 span {
+            font-size: 1.2rem;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-left: 15px;
+        }
+        
+        .status-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        .progress-container {
+            background: #f5f5f5;
+            padding: 30px;
+        }
+        
+        .step {
+            background: white;
+            border-left: 5px solid #6a11cb;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .step:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .step-number {
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            background: #6a11cb;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(106,17,203,0.3);
+        }
+        
+        .step h3 {
+            color: #6a11cb;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .code-block code {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .copy-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .copy-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76,175,80,0.3);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            flex: 1;
+            min-width: 200px;
+            padding: 18px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102,126,234,0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(76,175,80,0.4);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #2196F3 0%, #21CBF3 100%);
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(33,150,243,0.4);
+        }
+        
+        .success-section {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border-left: 5px solid #28a745;
+        }
+        
+        .success-section h3 {
+            color: #155724;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #856404;
+        }
+        
+        .mobile-compatible {
+            background: #e8f4fc;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #0c5460;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            color: #666;
+            border-top: 1px solid #eaeaea;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 视频托管网站</h1>
+            <p>一键部署上线 | 移动网络可访问</p>
+            <div class="status-badge">✅ 部署准备完成</div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>准备GitHub仓库</h3>
+                <p>首先，你需要在GitHub上创建一个新的仓库来托管代码。</p>
+                
+                <div class="code-block">
+                    <code>项目名称: video-hosting
+描述: 个人视频托管网站 - 支持上传、播放、管理
+仓库类型: Public (公开)
+模板: 无模板</code>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="https://github.com/new" target="_blank" class="btn btn-primary">
+                        🔗 创建GitHub仓库
+                    </a>
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>推送代码到GitHub</h3>
+                <p>代码已经准备好，运行以下命令推送到GitHub：</p>
+                
+                <div class="code-block">
+                    <code># 在终端中运行以下命令：
+cd /Users/wangjiamin/WorkBuddy/20260318085523
+
+# 设置远程仓库地址（替换为你的GitHub用户名）
+git remote add origin https://github.com/你的用户名/video-hosting.git
+
+# 设置主分支并推送代码
+git branch -M main
+git push -u origin main</code>
+                </div>
+                
+                <button class="copy-btn" onclick="copyCode('push-code')">
+                    📋 复制推送命令
+                </button>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>部署到Render.com（推荐）</h3>
+                <p>Render是一个免费的云部署平台，支持自动HTTPS和全球CDN。</p>
+                
+                <div class="action-buttons">
+                    <a href="https://render.com/" target="_blank" class="btn btn-success">
+                        🚀 访问Render.com
+                    </a>
+                    <a href="https://dashboard.render.com/new/web" target="_blank" class="btn btn-info">
+                        📦 创建Web Service
+                    </a>
+                </div>
+                
+                <div class="note">
+                    <strong>💡 Render部署配置：</strong><br>
+                    1. 点击「New Web Service」<br>
+                    2. 选择你的GitHub仓库<br>
+                    3. 名称: video-hosting<br>
+                    4. 环境: Docker<br>
+                    5. Plan: Free<br>
+                    6. 点击「Create Web Service」<br>
+                    7. 等待5-10分钟完成部署
+                </div>
+                
+                <div class="mobile-compatible">
+                    <strong>📱 移动网络兼容：</strong><br>
+                    Render自动提供HTTPS，移动网络可访问<br>
+                    全球CDN加速，任何地点都能快速访问
+                </div>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>获取公网访问地址</h3>
+                <p>部署完成后，Render会提供一个类似这样的地址：</p>
+                
+                <div class="code-block">
+                    <code>https://video-hosting-xxx.onrender.com</code>
+                </div>
+                
+                <p>这个地址就是你的公网访问地址，可以分享给朋友！</p>
+                
+                <button class="copy-btn" onclick="copyCode('render-url')">
+                    📋 复制示例地址
+                </button>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">5</div>
+                <h3>测试移动网络访问</h3>
+                <p>在你的手机上打开浏览器，访问部署地址：</p>
+                
+                <div class="code-block">
+                    <code>1. 用手机连接到4G/5G网络<br>2. 打开浏览器<br>3. 输入: https://video-hosting-xxx.onrender.com<br>4. 测试上传和播放功能</code>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="https://render.com/docs/web-services" target="_blank" class="btn btn-info">
+                        📖 查看Render文档
+                    </a>
+                </div>
+            </div>
+            
+            <div class="success-section">
+                <h3>✅ 部署成功！</h3>
+                <p><strong>恭喜！</strong> 你的视频托管网站现在已部署上线，移动网络可以访问了！</p>
+                
+                <div class="code-block">
+                    <code>🎬 视频上传功能：支持MP4、AVI、MOV等格式<br>📱 移动设备优化：响应式设计，手机电脑都能用<br>🌐 全球访问：任何地点的移动网络都能访问<br>🔒 安全HTTPS：自动SSL证书，数据传输加密<br>📊 视频管理：查看、删除、播放上传的视频</code>
+                </div>
+                
+                <p>你的朋友可以通过你分享的Render地址访问网站！</p>
+            </div>
+            
+            <div class="step">
+                <div class="step-number">!</div>
+                <h3>备选方案：腾讯云部署</h3>
+                <p>如果需要更好的国内访问速度，可以选择腾讯云：</p>
+                
+                <div class="code-block">
+                    <code># 使用部署脚本部署到腾讯云
+bash deploy.sh tcloud
+
+# 或手动部署
+docker build -t video-hosting .
+docker run -p 80:8001 -d video-hosting</code>
+                </div>
+                
+                <div class="action-buttons">
+                    <a href="https://cloud.tencent.com/" target="_blank" class="btn btn-primary">
+                        ☁️ 访问腾讯云
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>💡 部署完成后，记得测试所有功能！</p>
+            <p>如果有任何问题，随时可以寻求帮助。</p>
+            <p>© 2026 视频托管网站 | 一键部署指南</p>
+        </div>
+    </div>
+
+    <script>
+        function copyCode(type) {
+            let textToCopy = '';
+            
+            switch(type) {
+                case 'push-code':
+                    textToCopy = `cd /Users/wangjiamin/WorkBuddy/20260318085523\n\n# 设置远程仓库地址（替换为你的GitHub用户名）\ngit remote add origin https://github.com/你的用户名/video-hosting.git\n\n# 设置主分支并推送代码\ngit branch -M main\ngit push -u origin main`;
+                    break;
+                case 'render-url':
+                    textToCopy = 'https://video-hosting-xxx.onrender.com';
+                    break;
+            }
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                alert('✅ 命令已复制到剪贴板！');
+            }).catch(err => {
+                console.error('复制失败:', err);
+                alert('复制失败，请手动复制代码');
+            });
+        }
+        
+        // 自动打开外部链接
+        document.querySelectorAll('a[target="_blank"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.open(this.href, '_blank');
+                return false;
+            });
+        });
+    </script>
+</body>
+</html>

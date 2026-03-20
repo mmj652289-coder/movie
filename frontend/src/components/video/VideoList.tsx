@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react"
-import { Play, Clock, Download, Trash2, Eye, FileVideo } from "lucide-react"
+import { Play, Clock, Download, Trash2, Eye, FileVideo, Link2, Check } from "lucide-react"
 import { cn, formatFileSize, formatDate } from "@/lib/utils"
 import { Video, VideoListResponse } from "@/types/video"
 import videoService from "@/services/videoService"
@@ -29,6 +29,7 @@ const VideoList: React.FC<VideoListProps> = ({
     totalPages: 0,
   })
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   // 如果没有传入视频列表，则从API获取
   useEffect(() => {
@@ -96,6 +97,27 @@ const VideoList: React.FC<VideoListProps> = ({
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+  }
+
+  const handleCopyUrl = async (video: Video) => {
+    const url = window.location.origin + (video.video_url || videoService.getVideoStreamUrl(video.filename))
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedId(video.id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch {
+      // fallback for older browsers
+      const textarea = document.createElement("textarea")
+      textarea.value = url
+      textarea.style.position = "fixed"
+      textarea.style.opacity = "0"
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand("copy")
+      document.body.removeChild(textarea)
+      setCopiedId(video.id)
+      setTimeout(() => setCopiedId(null), 2000)
+    }
   }
 
   const handlePageChange = (newPage: number) => {
@@ -236,6 +258,18 @@ const VideoList: React.FC<VideoListProps> = ({
                   </button>
                   
                   <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => handleCopyUrl(video)}
+                      className="p-2 hover:bg-primary/10 rounded-full transition-colors"
+                      title={copiedId === video.id ? "已复制" : "复制链接"}
+                    >
+                      {copiedId === video.id ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <Link2 className="h-4 w-4" />
+                      )}
+                    </button>
+                    
                     <button
                       onClick={() => handleDownload(video)}
                       className="p-2 hover:bg-primary/10 rounded-full transition-colors"

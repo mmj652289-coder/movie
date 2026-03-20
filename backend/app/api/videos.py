@@ -1,7 +1,7 @@
 import os
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Query, Request
+from fastapi.responses import FileResponse, StreamingResponse, Response
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, func
 
@@ -224,36 +224,98 @@ async def remove_video(
 
 
 @router.get("/stream/{filename}")
-async def stream_video(filename: str):
+@router.head("/stream/{filename}")
+async def stream_video(filename: str, request: Request):
     """
-    流式传输视频文件
-    
-    Args:
-        filename: 文件名
-        
-    Returns:
-        StreamingResponse: 视频流响应
+    流式传输视频文件，支持 Range 分段请求和 HEAD 探测
     """
     file_path = os.path.join(settings.upload_dir, filename)
-    
+
     if not os.path.exists(file_path):
         raise HTTPException(status_code=404, detail="视频文件未找到")
-    
-    # 获取文件大小用于范围请求
+
     file_size = os.path.getsize(file_path)
-    
+
+    # 根据 MIME type 判断 media_type
+    mime_map = {
+        ".mp4": "video/mp4",
+        ".webm": "video/webm",
+        ".mov": "video/quicktime",
+        ".avi": "video/x-msvideo",
+        ".mkv": "video/x-matroska",
+    }
+    ext = os.path.splitext(filename)[1].lower()
+    media_type = mime_map.get(ext, "video/mp4")
+
+    # 处理 Range 请求（分段加载，视频 seek 必需）
+    range_header = request.headers.get("range")
+    if range_header:
+        # 解析 Range: bytes=start-end
+        range_match = __import__("re").search(r"bytes=(\d+)-(\d*)", range_header)
+        if not range_match:
+            return Response(status_code=416, headers={"Content-Range": f"bytes */{file_size}"})
+
+        start = int(range_match.group(1))
+        end = int(range_match.group(2)) if range_match.group(2) else file_size - 1
+
+        if start >= file_size or end >= file_size:
+            return Response(status_code=416, headers={"Content-Range": f"bytes */{file_size}"})
+
+        chunk_size = end - start + 1
+
+        def iter_range():
+            with open(file_path, "rb") as f:
+                f.seek(start)
+                remaining = chunk_size
+                while remaining > 0:
+                    block_size = min(65536, remaining)
+                    data = f.read(block_size)
+                    if not data:
+                        break
+                    remaining -= len(data)
+                    yield data
+
+        return StreamingResponse(
+            iter_range(),
+            status_code=206,
+            media_type=media_type,
+            headers={
+                "Content-Range": f"bytes {start}-{end}/{file_size}",
+                "Accept-Ranges": "bytes",
+                "Content-Length": str(chunk_size),
+                "Cache-Control": "public, max-age=86400",
+            },
+        )
+
+    # HEAD 请求只返回头信息，不返回 body
+    if request.method == "HEAD":
+        return Response(
+            status_code=200,
+            media_type=media_type,
+            headers={
+                "Content-Length": str(file_size),
+                "Accept-Ranges": "bytes",
+                "Cache-Control": "public, max-age=86400",
+            },
+        )
+
+    # 完整文件流
     def iterfile():
         with open(file_path, "rb") as f:
-            yield from f
-    
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                yield chunk
+
     return StreamingResponse(
         iterfile(),
-        media_type="video/mp4",
+        media_type=media_type,
         headers={
             "Accept-Ranges": "bytes",
             "Content-Length": str(file_size),
-            "Content-Disposition": f'attachment; filename="{filename}"'
-        }
+            "Cache-Control": "public, max-age=86400",
+        },
     )
 
 

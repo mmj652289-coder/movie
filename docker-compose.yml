@@ -7,18 +7,19 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "3000:80"
     environment:
       - NODE_ENV=production
     depends_on:
       - backend
     networks:
       - video-network
+    restart: unless-stopped
 
   # 后端服务
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     ports:
       - "8000:8000"
@@ -26,14 +27,23 @@ services:
       - ENVIRONMENT=production
       - HOST=0.0.0.0
       - PORT=8000
-      - CORS_ORIGINS=["http://localhost:3000","http://frontend:3000"]
-      - DATABASE_URL=sqlite:///./video_hosting.db
+      - CORS_ORIGINS=["http://localhost:3000","http://frontend","http://localhost"]
+      - DATABASE_URL=sqlite:////app/data/videos.db
+      - UPLOAD_DIR=/app/uploads
+      - STATIC_DIR=/app/static
       - MAX_UPLOAD_SIZE=104857600
     volumes:
-      - ./backend/uploads:/app/uploads
-      - ./backend/data:/app/data
+      - ./uploads:/app/uploads
+      - ./data:/app/data
+      - ./static:/app/static
     networks:
       - video-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 networks:
   video-network:

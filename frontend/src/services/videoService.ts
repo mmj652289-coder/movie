@@ -1,39 +1,39 @@
-import axios from "axios"
+import axios, { AxiosResponse } from "axios"
 import { Video, VideoListResponse, UploadResponse } from "../types/video"
 
-const API_BASE_URL = "/api/videos"
+// 开发环境用 localhost，线上用同源相对路径
+const API_BASE_URL = import.meta.env.DEV
+  ? "http://localhost:8000/api/videos/"
+  : "/api/videos/"
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000, // 30秒超时，用于大文件上传
+  timeout: 120000,
 })
 
 // 请求拦截器
 api.interceptors.request.use(
   (config) => {
-    // 可以在这里添加认证token等
+    const token = localStorage.getItem("auth_token")
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
     return config
   },
-  (error) => {
-    return Promise.reject(error)
-  }
+  (error) => Promise.reject(error)
 )
 
-// 响应拦截器
+// 响应拦截器 —— 直接返回 data，让各调用方拿到业务对象
 api.interceptors.response.use(
-  (response) => response.data,
+  (response: AxiosResponse) => response.data,
   (error) => {
     console.error("API Error:", error)
-    
     if (error.response) {
-      // 服务器响应错误
       const message = error.response.data?.detail || error.response.data?.message || "服务器错误"
       return Promise.reject(new Error(message))
     } else if (error.request) {
-      // 请求发送失败
       return Promise.reject(new Error("网络连接失败，请检查网络设置"))
     } else {
-      // 其他错误
       return Promise.reject(error)
     }
   }
@@ -42,25 +42,14 @@ api.interceptors.response.use(
 export const videoService = {
   // 获取视频列表
   async getVideos(page: number = 1, pageSize: number = 12): Promise<VideoListResponse> {
-    try {
-      const response = await api.get("", {
-        params: { page, page_size: pageSize }
-      })
-      return response
-    } catch (error) {
-      console.error("Failed to fetch videos:", error)
-      throw error
-    }
+    const response = await api.get("", { params: { page, page_size: pageSize } })
+    return response as unknown as VideoListResponse
   },
 
   // 获取单个视频
   async getVideo(id: string): Promise<Video> {
-    try {
-      return await api.get(`/${id}`)
-    } catch (error) {
-      console.error(`Failed to fetch video ${id}:`, error)
-      throw error
-    }
+    const response = await api.get(`/${id}`)
+    return response as unknown as Video
   },
 
   // 上传视频
@@ -70,59 +59,42 @@ export const videoService = {
     description: string = "",
     onUploadProgress?: (progressEvent: any) => void
   ): Promise<UploadResponse> {
-    try {
-      const formData = new FormData()
-      formData.append("file", file)
-      formData.append("title", title)
-      if (description) {
-        formData.append("description", description)
-      }
+    const formData = new FormData()
+    formData.append("file", file)
+    formData.append("title", title)
+    if (description) formData.append("description", description)
 
-      const response = await api.post("/upload", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-        onUploadProgress,
-      })
-      
-      return response
-    } catch (error) {
-      console.error("Failed to upload video:", error)
-      throw error
-    }
+    const response = await api.post("/upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress,
+    })
+    return response as unknown as UploadResponse
   },
 
   // 更新视频信息
   async updateVideo(id: string, title: string, description: string = ""): Promise<Video> {
-    try {
-      return await api.put(`/${id}`, {
-        title,
-        description,
-      })
-    } catch (error) {
-      console.error(`Failed to update video ${id}:`, error)
-      throw error
-    }
+    const response = await api.put(`/${id}`, { title, description })
+    return response as unknown as Video
   },
 
   // 删除视频
   async deleteVideo(id: string): Promise<{ success: boolean; message: string }> {
-    try {
-      return await api.delete(`/${id}`)
-    } catch (error) {
-      console.error(`Failed to delete video ${id}:`, error)
-      throw error
-    }
+    const response = await api.delete(`/${id}`)
+    return response as unknown as { success: boolean; message: string }
   },
 
   // 获取视频流URL
   getVideoStreamUrl(filename: string): string {
-    return `${API_BASE_URL}/stream/${filename}`
+    return import.meta.env.DEV
+      ? `http://localhost:8000/api/videos/stream/${filename}`
+      : `/api/videos/stream/${filename}`
   },
 
   // 获取缩略图URL
   getThumbnailUrl(filename: string): string {
-    return `${API_BASE_URL}/thumbnail/${filename}`
+    return import.meta.env.DEV
+      ? `http://localhost:8000/api/videos/thumbnail/${filename}`
+      : `/api/videos/thumbnail/${filename}`
   },
 }
 

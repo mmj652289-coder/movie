@@ -3,13 +3,20 @@ import { Video, UploadResponse } from "./types/video"
 import VideoUpload from "./components/video/VideoUpload"
 import VideoList from "./components/video/VideoList"
 import VideoPlayer from "./components/video/VideoPlayer"
-import { Upload, Home, Video as VideoIcon, Settings } from "lucide-react"
+import { Upload, Home, Video as VideoIcon, Settings, LogOut, LogIn, User } from "lucide-react"
 import { cn } from "./lib/utils"
+import { useAuth } from "./contexts/AuthContext"
+
+// 导入管理页面
+import AdminPage from "./pages/AdminPage"
+import LoginPage from "./pages/LoginPage"
 
 function App() {
-  const [activeView, setActiveView] = useState<"home" | "upload" | "player">("home")
+  const { user, isLoggedIn, isLoading, logout } = useAuth()
+  const [activeView, setActiveView] = useState<"home" | "upload" | "player" | "admin">("home")
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null)
   const [uploadComplete, setUploadComplete] = useState(false)
+  const [showLogin, setShowLogin] = useState(false)
 
   const handleVideoSelect = (video: Video) => {
     setSelectedVideo(video)
@@ -18,20 +25,51 @@ function App() {
 
   const handleUploadComplete = (response: UploadResponse) => {
     setUploadComplete(true)
-    // 3秒后重置状态
     setTimeout(() => setUploadComplete(false), 3000)
   }
 
   const handleVideoDelete = (videoId: string) => {
-    // 如果删除的是当前选中的视频，返回首页
     if (selectedVideo?.id === videoId) {
       setSelectedVideo(null)
       setActiveView("home")
     }
   }
 
+  /** 尝试进入受保护页面 */
+  const tryNavigate = (view: "upload" | "admin") => {
+    if (!isLoggedIn) {
+      setShowLogin(true)
+      return
+    }
+    setActiveView(view)
+  }
+
+  const handleLoginSuccess = () => {
+    setShowLogin(false)
+  }
+
+  // ─── 加载中 ─────────────────────────────
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <svg className="animate-spin h-8 w-8 text-primary" viewBox="0 0 24 24">
+          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+      </div>
+    )
+  }
+
+  // ─── 登录页面 ─────────────────────────────
+  if (showLogin) {
+    return <LoginPage onSuccess={handleLoginSuccess} />
+  }
+
   const renderContent = () => {
     switch (activeView) {
+      case "admin":
+        return <AdminPage />
+
       case "upload":
         return (
           <div className="space-y-8">
@@ -65,7 +103,7 @@ function App() {
                 <span>返回列表</span>
               </button>
               <h1 className="text-2xl font-bold">正在播放：{selectedVideo.title}</h1>
-              <div className="w-24"></div> {/* 占位符 */}
+              <div className="w-24"></div>
             </div>
             <VideoPlayer
               video={selectedVideo}
@@ -95,13 +133,23 @@ function App() {
                   永久免费的视频存储与播放平台
                 </p>
               </div>
-              <button
-                onClick={() => setActiveView("upload")}
-                className="flex items-center space-x-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 hover:scale-105 transition-all duration-300 neon-glow"
-              >
-                <Upload className="h-5 w-5" />
-                <span>上传视频</span>
-              </button>
+              {isLoggedIn ? (
+                <button
+                  onClick={() => setActiveView("upload")}
+                  className="flex items-center space-x-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 hover:scale-105 transition-all duration-300 neon-glow"
+                >
+                  <Upload className="h-5 w-5" />
+                  <span>上传视频</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => setShowLogin(true)}
+                  className="flex items-center space-x-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 hover:scale-105 transition-all duration-300 neon-glow"
+                >
+                  <LogIn className="h-5 w-5" />
+                  <span>登录上传</span>
+                </button>
+              )}
             </div>
 
             {/* 上传成功提示 */}
@@ -191,7 +239,8 @@ function App() {
             </div>
           </div>
 
-          <nav className="flex items-center space-x-6">
+          <nav className="flex items-center space-x-2 sm:space-x-4">
+            {/* 首页 - 所有人可见 */}
             <button
               onClick={() => setActiveView("home")}
               className={cn(
@@ -202,10 +251,12 @@ function App() {
               )}
             >
               <Home className="h-4 w-4" />
-              <span>首页</span>
+              <span className="hidden sm:inline">首页</span>
             </button>
+
+            {/* 上传 - 需要登录 */}
             <button
-              onClick={() => setActiveView("upload")}
+              onClick={() => tryNavigate("upload")}
               className={cn(
                 "flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors",
                 activeView === "upload"
@@ -214,8 +265,50 @@ function App() {
               )}
             >
               <Upload className="h-4 w-4" />
-              <span>上传</span>
+              <span className="hidden sm:inline">上传</span>
             </button>
+
+            {/* 管理 - 需要登录 */}
+            <button
+              onClick={() => tryNavigate("admin")}
+              className={cn(
+                "flex items-center space-x-2 px-3 py-2 rounded-lg transition-colors",
+                activeView === "admin"
+                  ? "bg-primary/10 text-primary"
+                  : "hover:bg-secondary"
+              )}
+            >
+              <Settings className="h-4 w-4" />
+              <span className="hidden sm:inline">管理</span>
+            </button>
+
+            {/* 分隔线 */}
+            <div className="w-px h-6 bg-border mx-1 hidden sm:block" />
+
+            {/* 用户状态 */}
+            {isLoggedIn ? (
+              <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 px-3 py-1.5 bg-primary/10 text-primary rounded-lg text-sm">
+                  <User className="h-4 w-4" />
+                  <span className="max-w-[80px] truncate">{user?.username}</span>
+                </div>
+                <button
+                  onClick={logout}
+                  className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+                  title="退出登录"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setShowLogin(true)}
+                className="flex items-center space-x-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
+              >
+                <LogIn className="h-4 w-4" />
+                <span className="hidden sm:inline">登录</span>
+              </button>
+            )}
           </nav>
         </div>
       </header>
@@ -238,7 +331,7 @@ function App() {
                 一个简单、免费的视频托管服务
               </p>
             </div>
-            
+
             <div className="text-center md:text-right">
               <p className="text-sm text-muted-foreground">
                 © {new Date().getFullYear()} VideoHost • 永久免费视频存储

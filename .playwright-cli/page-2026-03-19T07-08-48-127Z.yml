@@ -1,0 +1,63 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - img [ref=e8]
+        - generic [ref=e11]:
+          - heading "VideoHost" [level=1] [ref=e12]
+          - paragraph [ref=e13]: 永久免费视频托管
+      - navigation [ref=e14]:
+        - button "首页" [ref=e15] [cursor=pointer]:
+          - img [ref=e16]
+          - generic [ref=e19]: 首页
+        - button "上传" [ref=e20] [cursor=pointer]:
+          - img [ref=e21]
+          - generic [ref=e24]: 上传
+        - button "管理" [ref=e25] [cursor=pointer]:
+          - img [ref=e26]
+          - generic [ref=e29]: 管理
+  - main [ref=e30]:
+    - generic [ref=e31]:
+      - generic [ref=e32]:
+        - generic [ref=e33]:
+          - heading "视频托管服务" [level=1] [ref=e34]
+          - paragraph [ref=e35]: 永久免费的视频存储与播放平台
+        - button "上传视频" [ref=e36] [cursor=pointer]:
+          - img [ref=e37]
+          - generic [ref=e40]: 上传视频
+      - generic [ref=e41]:
+        - generic [ref=e42]:
+          - heading "视频库" [level=2] [ref=e43]
+          - generic [ref=e44]:
+            - img [ref=e45]
+            - generic [ref=e48]: 所有视频
+        - generic [ref=e50]:
+          - img [ref=e52]
+          - paragraph [ref=e55]: 加载失败
+          - paragraph [ref=e56]: Not Found
+          - button "重试" [ref=e57] [cursor=pointer]
+      - generic [ref=e58]:
+        - heading "功能介绍" [level=3] [ref=e59]
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - img [ref=e63]
+            - heading "简单上传" [level=4] [ref=e66]
+            - paragraph [ref=e67]: 支持拖拽上传和文件选择，上传进度实时显示
+          - generic [ref=e68]:
+            - img [ref=e70]
+            - heading "在线播放" [level=4] [ref=e73]
+            - paragraph [ref=e74]: 支持多种视频格式在线播放，提供完整的播放控制
+          - generic [ref=e75]:
+            - img [ref=e77]
+            - heading "永久免费" [level=4] [ref=e80]
+            - paragraph [ref=e81]: 基于去中心化存储技术，确保视频长期安全保存
+  - contentinfo [ref=e82]:
+    - generic [ref=e84]:
+      - generic [ref=e85]:
+        - generic [ref=e86]:
+          - img [ref=e87]
+          - generic [ref=e90]: VideoHost
+        - paragraph [ref=e91]: 一个简单、免费的视频托管服务
+      - generic [ref=e92]:
+        - paragraph [ref=e93]: © 2026 VideoHost • 永久免费视频存储
+        - paragraph [ref=e94]: 基于去中心化存储技术 • 支持多种视频格式

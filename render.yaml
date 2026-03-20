@@ -1,44 +1,37 @@
-# Render 部署配置文件
-# 将你的仓库连接到Render后，会自动使用此配置
-
 services:
   - type: web
     name: video-hosting
     env: docker
-    region: singapore  # 新加坡，对中国访问相对友好
+    region: singapore
     plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     envVars:
       - key: APP_NAME
-        value: 视频托管平台
-      - key: APP_ENV
+        value: VideoHost
+      - key: ENVIRONMENT
         value: production
       - key: DEBUG
         value: false
       - key: DATABASE_URL
         value: sqlite:////app/data/videos.db
       - key: UPLOAD_DIR
-        value: /app/uploads
-      - key: STATIC_DIR
-        value: /app/static
+        value: /app/uploads/videos
+      - key: THUMBNAIL_DIR
+        value: /app/uploads/thumbnails
       - key: MAX_UPLOAD_SIZE
-        value: 104857600  # 100MB
-      - key: ALLOWED_VIDEO_TYPES
-        value: video/mp4,video/webm,video/quicktime
+        value: 104857600
       - key: CORS_ORIGINS
         value: "*"
+      - key: SECRET_KEY
+        generateValue: true
       - key: HOST
         value: 0.0.0.0
       - key: PORT
         value: 8000
     healthCheckPath: /health
-    autoDeploy: true  # Git推送时自动部署
+    autoDeploy: true
     disk:
       name: data
       mountPath: /app/data
       sizeGB: 1
-    disk:
-      name: uploads
-      mountPath: /app/uploads
-      sizeGB: 5  # 5GB视频存储空间

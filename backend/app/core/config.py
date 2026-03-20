@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     upload_dir: str = "./uploads/videos"
     thumbnail_dir: str = "./uploads/thumbnails"
     
+    # JWT 配置
+    secret_key: str = "video-host-secret-key-change-in-production-2024"
+    
     @validator("cors_origins", pre=True)
     def parse_cors_origins(cls, v):
         if isinstance(v, str):
